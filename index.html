@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Tracker Harian</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #2d89ef;
+      color: white;
+      font-weight: bold;
+      border: none;
+    }
+    .summary {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eef4ff;
+      border-radius: 12px;
+    }
+    .transaction {
+      margin-top: 15px;
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    .income { color: green; }
+    .expense { color: red; }
+    .delete-btn {
+      background: red;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Finance Tracker</h1>
+
+    <input type="text" id="desc" placeholder="Keterangan">
+    <input type="number" id="amount" placeholder="Jumlah (Rp)">
+    
+    <select id="type">
+      <option value="income">Pemasukan</option>
+      <option value="expense">Pengeluaran</option>
+    </select>
+
+    <button onclick="addTransaction()">Tambah</button>
+
+    <div class="summary">
+      <p>Total Pemasukan: Rp <span id="totalIncome">0</span></p>
+      <p>Total Pengeluaran: Rp <span id="totalExpense">0</span></p>
+      <h3>Saldo: Rp <span id="balance">0</span></h3>
+    </div>
+
+    <div id="transactions"></div>
+  </div>
+
+  <script>
+    let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+    function saveData() {
+      localStorage.setItem("transactions", JSON.stringify(transactions));
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById("transactions");
+      const totalIncome = document.getElementById("totalIncome");
+      const totalExpense = document.getElementById("totalExpense");
+      const balance = document.getElementById("balance");
+
+      list.innerHTML = "";
+
+      let income = 0;
+      let expense = 0;
+
+      transactions.forEach((t, index) => {
+        if (t.type === "income") income += t.amount;
+        else expense += t.amount;
+
+        list.innerHTML += `
+          <div class="transaction">
+            <strong>${t.desc}</strong><br>
+            <span class="${t.type}">
+              ${t.type === "income" ? "+" : "-"} Rp ${t.amount}
+            </span>
+            <button class="delete-btn" onclick="deleteTransaction(${index})">Hapus</button>
+          </div>
+        `;
+      });
+
+      totalIncome.textContent = income;
+      totalExpense.textContent = expense;
+      balance.textContent = income - expense;
+    }
+
+    function addTransaction() {
+      const desc = document.getElementById("desc").value;
+      const amount = parseInt(document.getElementById("amount").value);
+      const type = document.getElementById("type").value;
+
+      if (!desc || !amount) {
+        alert("Isi semua data dulu!");
+        return;
+      }
+
+      transactions.push({ desc, amount, type });
+      saveData();
+      renderTransactions();
+
+      document.getElementById("desc").value = "";
+      document.getElementById("amount").value = "";
+    }
+
+    function deleteTransaction(index) {
+      transactions.splice(index, 1);
+      saveData();
+      renderTransactions();
+    }
+
+    renderTransactions();
+  </script>
+</body>
+  </html>
